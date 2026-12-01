@@ -1,0 +1,43 @@
+from fastapi import FastAPI
+from pydantic import BaseModel
+from typing import Dict
+from datetime import datetime
+import uuid
+
+app=FastAPI(title='Payments API')
+
+payments_db:Dict[str, dict]={}
+
+class PaymentCreate(BaseModel):
+    amount: int
+    currency: str='AOA'
+    phone: str
+    reference: str
+
+
+@app.get("/")
+def home():
+    return {"message": "Payments API a funcionar"}
+
+@app.get("/payments/initiate")
+def initiate_payment(data: PaymentCreate):
+    payment_id=str(uuid.uuid4())[8:]
+
+    payment={
+        'id':payment_id,
+        'amount':data.amount,
+        'currency':data.currency,
+        'phone':data.phone,
+        'reference':data.reference,
+        'status':'pending',
+        'created_at':str(datetime.now())
+    }
+
+    payments_db[payment_id]=payment
+    return payment
+
+@app.get('/payments/{payment_id}')
+def get_payment(payment_id: str):
+    if payment_id not in payments_db:
+        return {"detail": "Pagamento não encontrado"}
+    return payments_db[payment_id]
