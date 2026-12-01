@@ -21,7 +21,7 @@ def home():
 
 @app.post("/payments/initiate")
 def initiate_payment(data: PaymentCreate):
-    payment_id=str(uuid.uuid4())[8:]
+    payment_id=str(uuid.uuid4())[:8]
 
     payment={
         'id':payment_id,
@@ -41,3 +41,18 @@ def get_payment(payment_id: str):
     if payment_id not in payments_db:
         return {"detail": "Pagamento não encontrado"}
     return payments_db[payment_id]
+
+class WebhookData(BaseModel):
+    payment_id: str
+    status: str #pay ou failed
+
+@app.post('/payments/webhook')
+def payment_webhook(data: WebhookData):
+    if data.payment_id not in payments_db:
+        return {'detail': 'Pagamento não encontrado'}
+
+    payments_db[data.payment_id]['status']=data.status
+
+@app.get('/payments')
+def lista_payments():
+    return list(payments_db.values())
