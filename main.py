@@ -19,7 +19,7 @@ class PaymentCreate(BaseModel):
 def home():
     return {"message": "Payments API a funcionar"}
 
-@app.get("/payments/initiate")
+@app.post("/payments/initiate")
 def initiate_payment(data: PaymentCreate):
     payment_id=str(uuid.uuid4())[8:]
 
