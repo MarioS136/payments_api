@@ -56,3 +56,15 @@ def payment_webhook(data: WebhookData):
 @app.get('/payments')
 def lista_payments():
     return list(payments_db.values())
+
+@app.post('/payments/{payment_id}/refund')
+def refund_payment(payment_id: str):
+    if payment_id not in payments_db:
+        return {"detail": "Pagamento não encontrado"}
+
+    payment=payments_db[payment_id]
+    if payment['status'] != 'paid':
+        return {"detail": "Só dá para reembolsar pagamento que já foi pago"}
+
+    payment['status']='refunded'
+    return payment
