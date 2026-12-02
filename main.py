@@ -9,7 +9,7 @@ from sqlalchemy.orm import declarative_base, sessionmaker
 
 DATABASE_URL='mysql+pymysql://root:@localhost:3306/payments_db'
 db_engine=create_engine(DATABASE_URL)
-Session=sessionmaker(bind=db_engine)
+Session=sessionmaker(bind=db_engine, expire_on_commit=False)
 Base=declarative_base()
 
 app=FastAPI(title='Payments API')
@@ -100,8 +100,10 @@ def payment_webhook(data: WebhookData):
         return {'detail': 'Pagamento não encontrado'}
     payment.status=data.status
     db.commit()
+    pid=payment.id
+    pst=payment.status
     db.close()
-    return {'id': payment.id, 'satus': payment.status}
+    return {'id': pid, 'satus': pst}
 
 
 @app.get('/payments')
@@ -133,5 +135,7 @@ def refund_payment(payment_id: str):
 
     payment.status='refunded'
     db.commit()
+    pid=payment.id
+    pst=payment.status
     db.close()
-    return {'id': payment.id, 'status':payment.status}
+    return {'id': pid, 'status':pst}
