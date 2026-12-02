@@ -19,6 +19,12 @@
     <div class="card">
         <h3>Pagamentos</h3>
         <button onclick="lista()" class="paid">Atualizar</button>
+        <div style="display: flex; gap: 8px; margin: 10px 0;">
+            <button onclick="listar()" style="background: #64748b;">Todos</button>
+            <button onclick="listar('pending')" style="background: #d97706;">Só Pendentes</button>
+            <button onclick="listar('paid')" style="background: #16a34a;">Só Pagos</button>
+            <button onclick="listar('refunded')" style="background: #dc2626;">Só Reembolsados</button>
+        </div>
         <div id="lista"></div>
     </div>
 

@@ -30,9 +30,18 @@ async function reembolsar(id){
     listar();
 }
 
-async function listar(){
+async function listar(filtro){
+    /*const res=await fetch(`${API}/payments`);
+    const dados=await res.json();*/
     const res=await fetch(`${API}/payments`);
-    const dados=await res.json();
+    let dados=await res.json();
+    if(filtro){
+        dados=dados.filter(p=>p.status===filtro);
+    }
+    if(dados.length===0){
+        document.getElementById("lista").innerHTML="<p>Nenhum pagamento com esse status.</p>";
+        return;
+    }
     document.getElementById("lista").innerHTML=dados.map(p => `
         <div class="item">
             <div><b>${p.amount} Kz</b><br><small>${p.reference} - ${p.phone}</small><br><small>ID: ${p.id}</small></div>
