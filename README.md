@@ -1,13 +1,29 @@
-#Sistema de Pagamentos-Multicaixa demo
-API + Frontend para simular pagamentos com MySQL
+#API de pagamentos
+API para simular pagamentos com FastAPI + MySQL e frontend simples em HTML/CSS/JS
+
 
 ##como correr
-1. Ligar o MySQL(xampp) e criar a base 'payments_db'
-2. Instalar dependências:
+#criar venv e instalar(se vai usar ambiente virtual e recomendavél)
+python -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+
+#Ligar o MySQL(xampp) e criar a base 'payments_db'
+
+#Instalar dependências(caso não use um venv):
     pip install fastapi uvicorn sqlalchemy pymysql
-3. Correr o backend:
+
+#Criar .env
+com o conteúdo: DATABASE_URL=mysql+pymysql://root:@localhost:3306/payments_db
+
+##Correr o backend:
     uvicorn main:app -reload
-4. Abrir o frontend com Live Server no index.html
+
+##Abrir o frontend com Live Server no index.html
+
+#Estrutura
+- app/ - backend(routes, services, models)
+- frontend/ - frontend(api.js, main.js)
 
 Endpoints:
 - POST /payments/initiate - criar pagamentos
