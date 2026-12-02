@@ -1,23 +1,51 @@
 const API="http://127.0.0.1:8000";
 
 async function criar(){
-    const res = await fetch(`${API}/payments/initiate`, {
+    const msg=document.getElementById("msg");
+    const amount=parseInt(document.getElementById("amount").value);
+    const phone=document.getElementById("phone").value.trim();
+    const reference=document.getElementById("reference").value.trim();
+
+    //validação antes de enviar pro backend
+    if(!amount || isNaN(amount) || amount <=0){
+        msg.innerText="Preenche o valor, tem que ser maior que 0";
+        msg.style.color="red";
+        return;
+    }
+    if(!phone){
+        msg.innerText="Preenche o telefone";
+        msg.style.color="red"
+        return;
+    }
+    if(!reference){
+        msg.innerText="Preenche a referência";
+        msg.style.color="red"
+        return;
+    }
+
+    //envia pro backend
+    const res=await fetch(`${API}/payments/initiate`, {
         method:"POST",
         headers:{"Content-Type":"application/json"},
         body:JSON.stringify({
-            amount: parseInt(document.getElementById("amount").value),
-            currency: "AOA",
-            phone: document.getElementById("phone").value,
-            reference: document.getElementById("reference").value
-        })
+            amount:amount, 
+            currency: "AOA", 
+            phone:phone, 
+            reference:reference})
     });
     const data=await res.json();
+
+    //se o back rejeitar
     if(!res.ok){
-        document.getElementById("msg").innerText="Erro: " + (data.detail?.[0]?.msg || JSON.stringify(data.detail));
-        document.getElementById("msg").style.color="red";
+        msg.innerText="Erro: " + (data.detail?.[0]?.msg || "Erro ao criar");
+        msg.style.color="red"
         return;
     }
-    document.getElementById("msg").style.color="green"; //.innerText="Criado! ID: " + (data.payment_id || data.id) + " - Status: " + data.status;
+
+    //se deu certo
+    msg.innerText="Criado! ID: " + (data.payment_id || data.id) + " - Status: " + data.status;
+    msg.style.color="green"
+
     listar();
 }
 
