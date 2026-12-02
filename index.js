@@ -46,6 +46,15 @@ async function listar(filtro){
         document.getElementById("lista").innerHTML="<p>Nenhum pagamento com esse status.</p>";
         return;
     }
+
+    const pago=dados.filter(p=>p.status=='paid').reduce((s, p)=> s+p.amount, 0);
+    const pend=dados.filter(p=>p.status=='pending'). length;
+    const reemb=dados.filter(p=>p.status=='refunded').length;
+
+    document.getElementById("totalPago").innerText=pago + "Kz";
+    document.getElementById("totalPendente").innerText=pend;
+    document.getElementById("totalRefund").innerText=reemb;
+
     document.getElementById("lista").innerHTML=dados.map(p => `
         <div class="item">
             <div><b>${p.amount} Kz</b><br><small>${p.reference} - ${p.phone}</small><br><small>ID: ${p.id}</small></div>
