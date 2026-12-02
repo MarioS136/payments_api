@@ -1,6 +1,5 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
-from typing import Dict
 from datetime import datetime
 import uuid
 from sqlalchemy import create_engine, Column, String, Integer, DateTime
