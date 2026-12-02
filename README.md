@@ -14,3 +14,10 @@ Endpoints:
 - POST /payments/webhook - atualizar status
 - POST /payments/{id}/refund - reembolsar
 - GET /payments - listar pagamentos
+
+#Funcionalidades
+- Criar pagamento
+- Webhook para mudar status
+- Reembolsar
+- Filtrar por status
+- Dashboard com totais
