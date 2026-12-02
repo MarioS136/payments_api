@@ -30,9 +30,13 @@ async function reembolsar(id){
     listar();
 }
 
+let filtroAtual=null;
+
 async function listar(filtro){
-    /*const res=await fetch(`${API}/payments`);
-    const dados=await res.json();*/
+    if(filtro !== undefined){
+        filtroAtual=filtro;
+    }
+
     const res=await fetch(`${API}/payments`);
     let dados=await res.json();
     if(filtro){
