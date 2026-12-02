@@ -5,6 +5,7 @@ from datetime import datetime
 import uuid
 from sqlalchemy import create_engine, Column, String, Integer, DateTime
 from sqlalchemy.orm import declarative_base, sessionmaker
+from fastapi.middleware.cors import CORSMiddleware
 
 
 DATABASE_URL='mysql+pymysql://root:@localhost:3306/payments_db'
@@ -13,6 +14,13 @@ Session=sessionmaker(bind=db_engine, expire_on_commit=False)
 Base=declarative_base()
 
 app=FastAPI(title='Payments API')
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=['*'],
+    allow_methods=['*'],
+    allow_headers=['*'],
+)
 
 class PaymentDB(Base):
     __tablename__='payments'
@@ -59,12 +67,14 @@ def initiate_payment(data: PaymentCreate):
     db.close()
 
     return {
-        'id':payment_id,
+        'id':payment.id,
+        'payment_id':payment.id,
         'amount':data.amount,
         'currency':data.currency,
         'phone':data.phone,
         'reference':data.reference,
-        'status':'pending',
+        'status':payment.status,
+        'message':'Payment initiate',
         'created_at':str(datetime.now())
     }
 

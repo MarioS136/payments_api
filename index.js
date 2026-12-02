@@ -1,0 +1,47 @@
+const API="http://127.0.0.1:8000";
+
+async function criar(){
+    const res = await fetch(`${API}/payments/initiate`, {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+            amount: parseInt(document.getElementById("amount").value),
+            currency: "AOA",
+            phone: document.getElementById("phone").value,
+            reference: document.getElementById("reference").value
+        })
+    });
+    const data=await res.json();
+    document.getElementById("msg").innerText="Criado! ID: " + (data.payment_id || data.id) + " - Status: " + data.status;
+    listar();
+}
+
+async function mudarStatus(id, status){
+    await fetch(`${API}/payments/webhook`, {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({payment_id: id, status: status})
+    });
+    lista();
+}
+
+async function reembolsar(id){
+    await fetch(`${API}/payments/${id}/refund`, {method: "POST"});
+    listar();
+}
+
+async function listar(){
+    const res=await fetch(`${API}/payments`);
+    const dados=await res.json();
+    document.getElementById("lista").innerHTML=dados.map(p => `
+        <div class="item">
+            <div><b>${p.amount} Kz</b><br><small>${p.reference} - ${p.phone}</small><br><small>ID: ${p.id}</small></div>
+            <div style="text-align:right">
+                <span class="badge ${p.status}">${p.status}</span><br><br>
+                <button onclick="mudarStatus('${p.id}', 'paid')" style="width:auto; padding:6px;">Marcar Pago</button>
+                <button onclick="reembolsar('${p.id}')" class="refund" style="width:auto; padding:6px;">Reemnolsar</button>        
+            </div>
+        </div>
+        `).join("");
+}
+listar();
