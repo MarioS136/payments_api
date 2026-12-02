@@ -12,7 +12,12 @@ async function criar(){
         })
     });
     const data=await res.json();
-    document.getElementById("msg").innerText="Criado! ID: " + (data.payment_id || data.id) + " - Status: " + data.status;
+    if(!res.ok){
+        document.getElementById("msg").innerText="Erro: " + (data.detail?.[0]?.msg || JSON.stringify(data.detail));
+        document.getElementById("msg").style.color="red";
+        return;
+    }
+    document.getElementById("msg").style.color="green"; //.innerText="Criado! ID: " + (data.payment_id || data.id) + " - Status: " + data.status;
     listar();
 }
 
@@ -50,6 +55,14 @@ async function listar(filtro){
     const pago=dados.filter(p=>p.status=='paid').reduce((s, p)=> s+p.amount, 0);
     const pend=dados.filter(p=>p.status=='pending'). length;
     const reemb=dados.filter(p=>p.status=='refunded').length;
+
+    const termo=document.getElementById("pesquisa").value.toLowerCase().trim();
+    if(termo){
+        dados=dados.filter(p=>
+            p.reference.toLowerCase().includes(termo) ||
+            p.phone.includes(termo)
+        );
+    }
 
     document.getElementById("totalPago").innerText=pago + "Kz";
     document.getElementById("totalPendente").innerText=pend;
