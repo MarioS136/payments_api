@@ -22,7 +22,7 @@ async function mudarStatus(id, status){
         headers:{"Content-Type":"application/json"},
         body:JSON.stringify({payment_id: id, status: status})
     });
-    lista();
+    listar();
 }
 
 async function reembolsar(id){
